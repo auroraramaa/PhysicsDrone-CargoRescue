@@ -4,8 +4,8 @@ using UnityEngine.InputSystem;
 public class MagnetController : MonoBehaviour
 {
     public Rigidbody[] cargos;
-    public float magnetRange = 4f;
-    public float magnetForce = 300f;
+    public float magnetRange = 8f;
+    public float magnetForce = 40f;
 
     private bool magnetOn = true;
     private Rigidbody lastCargo;
@@ -41,8 +41,13 @@ public class MagnetController : MonoBehaviour
 
         Vector3 target = transform.position;
 
+        Rigidbody targetBody = GetComponentInParent<Rigidbody>();
+
         if (lastCargo != null)
+        {
             target = lastCargo.position + Vector3.down * 2f;
+            targetBody = lastCargo;
+        }
 
         foreach (Rigidbody cargo in cargos)
         {
@@ -54,17 +59,22 @@ public class MagnetController : MonoBehaviour
 
             if (distance < magnetRange)
             {
-        cargo.AddForce(direction.normalized * magnetForce * cargo.mass);                                    
-             }
+                Vector3 force = direction.normalized * magnetForce;
 
-            if (distance < 0.3f)
+                Vector3 damping = 
+                    (cargo.linearVelocity - targetBody.linearVelocity) * 5f;
+
+                cargo.AddForce(force - damping, ForceMode.Acceleration);
+            }
+
+            if (distance < 1.2f)
             {
+                cargo.linearVelocity = targetBody.linearVelocity;
+                cargo.angularVelocity = Vector3.zero;
+
                 FixedJoint joint = cargo.gameObject.AddComponent<FixedJoint>();
 
-                if (lastCargo == null)
-                    joint.connectedBody = GetComponentInParent<Rigidbody>();
-                else
-                    joint.connectedBody = lastCargo;
+                joint.connectedBody = targetBody;
 
                 cargo.useGravity = true;
                 lastCargo = cargo;

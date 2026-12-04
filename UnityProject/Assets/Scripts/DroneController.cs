@@ -20,17 +20,25 @@ public class DroneController : MonoBehaviour
         if (Keyboard.current == null)
             return;
 
+        Vector3 forward = Camera.main.transform.forward;
+        forward.y = 0;
+        forward = forward.normalized;
+
+        Vector3 right = Camera.main.transform.right;
+        right.y = 0;
+        right = right.normalized;
+
         if (Keyboard.current.upArrowKey.isPressed)
-            rb.AddForce(Vector3.forward * moveForce);
+            rb.AddForce(forward * moveForce);
 
         if (Keyboard.current.downArrowKey.isPressed)
-            rb.AddForce(Vector3.back * moveForce);
+            rb.AddForce(-forward * moveForce);
 
         if (Keyboard.current.leftArrowKey.isPressed)
-            rb.AddForce(Vector3.left * moveForce);
+            rb.AddForce(-right * moveForce);
 
         if (Keyboard.current.rightArrowKey.isPressed)
-            rb.AddForce(Vector3.right * moveForce);
+            rb.AddForce(right * moveForce);
 
         if (Keyboard.current.spaceKey.isPressed)
             rb.AddForce(Vector3.up * liftForce);

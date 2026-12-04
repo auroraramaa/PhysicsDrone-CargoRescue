@@ -45,12 +45,15 @@ public class MagnetController : MonoBehaviour
 
         if (lastCargo != null)
         {
-            target = lastCargo.position + Vector3.down * 1f;
+            target = lastCargo.position + Vector3.down * 2f;
             targetBody = lastCargo;
         }
 
         foreach (Rigidbody cargo in cargos)
         {
+            if (!cargo.CompareTag("Cargo"))
+                continue;
+
             if (cargo.GetComponent<FixedJoint>() != null)
                 continue;
 
@@ -61,13 +64,13 @@ public class MagnetController : MonoBehaviour
             {
                 Vector3 force = direction.normalized * magnetForce;
 
-                Vector3 damping = 
+                Vector3 damping =
                     (cargo.linearVelocity - targetBody.linearVelocity) * 5f;
 
                 cargo.AddForce(force - damping, ForceMode.Acceleration);
             }
 
-            if (distance < 1.2f)
+            if (distance < 2f)
             {
                 cargo.linearVelocity = targetBody.linearVelocity;
                 cargo.angularVelocity = Vector3.zero;

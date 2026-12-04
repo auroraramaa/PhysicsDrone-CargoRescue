@@ -45,7 +45,7 @@ public class MagnetController : MonoBehaviour
 
         if (lastCargo != null)
         {
-            target = lastCargo.position + Vector3.down * 2f;
+            target = lastCargo.position + Vector3.down * 1f;
             targetBody = lastCargo;
         }
 

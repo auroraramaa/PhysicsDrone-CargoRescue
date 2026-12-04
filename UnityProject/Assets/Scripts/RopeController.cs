@@ -7,8 +7,10 @@ public class RopeController : MonoBehaviour
     public float springStrength = 500f;
     public float restLength = 0.5f;
     public float damping = 15f;
+    public float breakForce = 4000f;
 
     private LineRenderer line;
+    private int brokenSegment = -1;
 
     void Start()
     {
@@ -22,7 +24,11 @@ public class RopeController : MonoBehaviour
 
         for (int i = 0; i < points.Length - 1; i++)
         {
-            Vector3 direction = points[i + 1].position - points[i].position;
+            if (i == brokenSegment)
+                continue;
+
+            Vector3 direction = points[i + 1].position
+                - points[i].position;
 
             float distance = direction.magnitude;
             float stretch = distance - restLength;
@@ -33,8 +39,16 @@ public class RopeController : MonoBehaviour
             float dampingForce = Vector3.Dot(
                 velocity, direction.normalized) * damping;
 
-            Vector3 force = direction.normalized *
-                (springStrength * stretch + dampingForce);
+            float tension = springStrength * stretch + dampingForce;
+
+            if (tension > breakForce && brokenSegment == -1)
+            {
+                brokenSegment = i;
+                Debug.Log("Rope broke!");
+                continue;
+            }
+
+            Vector3 force = direction.normalized * tension;
 
             if (i != 0)
             {
@@ -47,7 +61,10 @@ public class RopeController : MonoBehaviour
 
     void LateUpdate()
     {
-        for (int i = 0; i < points.Length; i++)
+        if (brokenSegment != -1)
+            line.positionCount = brokenSegment + 1;
+
+        for (int i = 0; i < line.positionCount; i++)
         {
             line.SetPosition(i, points[i].position);
         }

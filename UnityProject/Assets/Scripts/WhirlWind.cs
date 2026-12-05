@@ -1,5 +1,6 @@
 using UnityEngine;
 using System.Collections.Generic;
+using TMPro;
 
 public class Whirlwind : MonoBehaviour
 {
@@ -116,7 +117,9 @@ public class Whirlwind : MonoBehaviour
             );
 
             Vector3 lift = Vector3.up * liftForce;
-            Vector3 wind = rotation * rotationForce;
+
+            Vector3 wind = rotation *
+                (rotationForce + height * 0.5f);
 
             Vector3 inward = direction.normalized *
                 (radius - direction.magnitude) * inwardForce;
@@ -182,6 +185,9 @@ public class Whirlwind : MonoBehaviour
         gameOver = true;
 
         warningText.SetActive(false);
+
+        gameOverText.GetComponent<TMP_Text>().text =
+            "GAME OVER!\nCAUGHT BY WHIRLWIND!\nPRESS R TO RESTART";
 
         gameOverText.SetActive(true);
         gameOverBackground.SetActive(true);

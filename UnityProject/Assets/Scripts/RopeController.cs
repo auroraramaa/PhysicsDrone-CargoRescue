@@ -48,13 +48,15 @@ public class RopeController : MonoBehaviour
             float tension = springStrength * stretch + dampingForce;
 
             if (tension > breakForce && brokenSegment == -1)
-            {
+{
                 brokenSegment = i;
+
+                Debug.Log("Rope broke!");
 
                 gameOverText.SetActive(true);
                 gameOverBackground.SetActive(true);
 
-                Debug.Log("Rope broke!");
+                Time.timeScale = 0f;
                 continue;
             }
 

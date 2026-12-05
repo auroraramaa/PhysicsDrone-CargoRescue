@@ -6,6 +6,8 @@ public class RopeController : MonoBehaviour
 {
     public Rigidbody[] points;
     public Transform anchor;
+    public Rigidbody drone;
+
     public float springStrength = 500f;
     public float restLength = 0.5f;
     public float damping = 15f;
@@ -17,6 +19,8 @@ public class RopeController : MonoBehaviour
     public TMP_Text forceText;
 
     private LineRenderer line;
+    private LineRenderer brokenLine;
+
     private int brokenSegment = -1;
     private float maxForce;
 
@@ -24,6 +28,15 @@ public class RopeController : MonoBehaviour
     {
         line = GetComponent<LineRenderer>();
         line.positionCount = points.Length;
+
+        GameObject brokenRope = new GameObject("BrokenRope");
+        brokenLine = brokenRope.AddComponent<LineRenderer>();
+
+        brokenLine.material = line.material;
+        brokenLine.startWidth = line.startWidth;
+        brokenLine.endWidth = line.endWidth;
+        brokenLine.useWorldSpace = true;
+        brokenLine.positionCount = 0;
 
         gameOverText.SetActive(false);
         gameOverBackground.SetActive(false);
@@ -49,17 +62,25 @@ public class RopeController : MonoBehaviour
             Vector3 velocity = points[i + 1].linearVelocity
                 - points[i].linearVelocity;
 
+            if (i == 0)
+            {
+                velocity = points[i + 1].linearVelocity
+                    - drone.GetPointVelocity(anchor.position);
+            }
+
             float dampingForce = Vector3.Dot(
                 velocity, direction.normalized) * damping;
 
             float tension = springStrength * stretch + dampingForce;
 
-            if (Mathf.Abs(tension) > maxForce)
+            tension = Mathf.Max(0f, tension);
+
+            if (tension > maxForce)
             {
-                maxForce = Mathf.Abs(tension);
+                maxForce = tension;
             }
 
-            if (Mathf.Abs(tension) > breakForce && brokenSegment == -1)
+            if (tension > breakForce && brokenSegment == -1)
             {
                 brokenSegment = i;
 
@@ -72,7 +93,11 @@ public class RopeController : MonoBehaviour
 
             Vector3 force = direction.normalized * tension;
 
-            if (i != 0)
+            if (i == 0)
+            {
+                drone.AddForce(force);
+            }
+            else
             {
                 points[i].AddForce(force);
             }
@@ -80,8 +105,10 @@ public class RopeController : MonoBehaviour
             points[i + 1].AddForce(-force);
         }
 
-        forceText.text = "ROPE FORCE: " + maxForce.ToString("F0") + " N"
-            + "\nMAX FORCE: " + breakForce.ToString("F0") + " N";
+        forceText.text = "ROPE FORCE: "
+            + maxForce.ToString("F0") + " N"
+            + "\nMAX FORCE: "
+            + breakForce.ToString("F0") + " N";
 
         if (maxForce > breakForce * 0.8f)
         {
@@ -96,7 +123,19 @@ public class RopeController : MonoBehaviour
     void LateUpdate()
     {
         if (brokenSegment != -1)
+        {
             line.positionCount = brokenSegment + 1;
+
+            brokenLine.positionCount =
+                points.Length - brokenSegment - 1;
+
+            for (int i = 0; i < brokenLine.positionCount; i++)
+            {
+                brokenLine.SetPosition(
+                    i, points[brokenSegment + 1 + i].position
+                );
+            }
+        }
 
         for (int i = 0; i < line.positionCount; i++)
         {
@@ -107,6 +146,9 @@ public class RopeController : MonoBehaviour
     IEnumerator GameOver()
     {
         yield return new WaitForSeconds(2f);
+
+        if (Time.timeScale == 0f)
+            yield break;
 
         gameOverText.GetComponent<TMP_Text>().text =
             "GAME OVER!\nROPE BROKE!\nPRESS R TO RESTART";

@@ -4,8 +4,11 @@ using UnityEngine.InputSystem;
 public class DroneController : MonoBehaviour
 {
     public float liftForce = 15f;
-    public float tiltAngle = 20f;
-    public float tiltSpeed = 5f;
+    public float descendForce = 5f;
+    public float tiltAngle = 45f;
+    public float tiltSpeed = 10f;
+
+    public float heightCorrection = 5f;
 
     private Rigidbody rb;
 
@@ -36,10 +39,10 @@ public class DroneController : MonoBehaviour
             sideways = -1f;
 
         if (Keyboard.current.spaceKey.isPressed)
-            vertical = 1f;
+            vertical = liftForce;
 
         if (Keyboard.current.leftShiftKey.isPressed)
-            vertical = -1f;
+            vertical = -descendForce;
 
         Vector3 cameraForward = Camera.main.transform.forward;
         cameraForward.y = 0;
@@ -55,7 +58,8 @@ public class DroneController : MonoBehaviour
         direction = Vector3.ClampMagnitude(direction, 1f);
 
         Vector3 targetUp = (
-            Vector3.up + direction * Mathf.Tan(tiltAngle * Mathf.Deg2Rad)
+            Vector3.up + direction *
+            Mathf.Tan(tiltAngle * Mathf.Deg2Rad)
         ).normalized;
 
         Quaternion targetRotation = Quaternion.FromToRotation(
@@ -74,12 +78,15 @@ public class DroneController : MonoBehaviour
 
         cosAngle = Mathf.Max(cosAngle, 0.1f);
 
-        float thrust = (rb.mass * 9.81f) / cosAngle;
+        float thrust = rb.mass * 9.81f;
 
-        thrust += vertical * liftForce;
+        thrust += vertical;
 
-        rb.AddForce(
-            rb.rotation * Vector3.up * thrust
-        );
+        thrust -= rb.linearVelocity.y *
+            heightCorrection * rb.mass;
+
+        thrust = Mathf.Max(0f, thrust / cosAngle);
+
+        rb.AddForce(rb.rotation * Vector3.up * thrust);
     }
 }

@@ -9,6 +9,9 @@ public class RopeController : MonoBehaviour
     public float damping = 15f;
     public float breakForce = 4000f;
 
+    public GameObject gameOverText;
+    public GameObject gameOverBackground;
+
     private LineRenderer line;
     private int brokenSegment = -1;
 
@@ -16,6 +19,9 @@ public class RopeController : MonoBehaviour
     {
         line = GetComponent<LineRenderer>();
         line.positionCount = points.Length;
+
+        gameOverText.SetActive(false);
+        gameOverBackground.SetActive(false);
     }
 
     void FixedUpdate()
@@ -44,6 +50,10 @@ public class RopeController : MonoBehaviour
             if (tension > breakForce && brokenSegment == -1)
             {
                 brokenSegment = i;
+
+                gameOverText.SetActive(true);
+                gameOverBackground.SetActive(true);
+
                 Debug.Log("Rope broke!");
                 continue;
             }

@@ -1,11 +1,14 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using TMPro;
 
 public class MagnetController : MonoBehaviour
 {
     public Rigidbody[] cargos;
     public float magnetRange = 8f;
     public float magnetForce = 40f;
+
+    public TMP_Text magnetText;
 
     private bool magnetOn = true;
     private Rigidbody lastCargo;
@@ -18,6 +21,15 @@ public class MagnetController : MonoBehaviour
         if (Keyboard.current.eKey.wasPressedThisFrame)
         {
             magnetOn = !magnetOn;
+
+            if (magnetOn)
+            {
+                magnetText.text = "Magnet: ON";
+            }
+            else
+            {
+                magnetText.text = "Magnet: OFF";
+            }
 
             if (!magnetOn)
             {

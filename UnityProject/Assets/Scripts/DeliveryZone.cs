@@ -42,6 +42,7 @@ public class DeliveryZone : MonoBehaviour
                     missionBackground.SetActive(true);
 
                     Debug.Log("Mission Completed!");
+                    Time.timeScale = 0f;
                 }
             }
         }

@@ -3,8 +3,9 @@ using UnityEngine.InputSystem;
 
 public class DroneController : MonoBehaviour
 {
-    public float moveForce = 10f;
     public float liftForce = 15f;
+    public float tiltAngle = 20f;
+    public float tiltSpeed = 5f;
 
     private Rigidbody rb;
 
@@ -15,35 +16,70 @@ public class DroneController : MonoBehaviour
 
     void FixedUpdate()
     {
-        rb.AddForce(Vector3.up * rb.mass * 9.81f);
-
         if (Keyboard.current == null)
             return;
 
-        Vector3 forward = Camera.main.transform.forward;
-        forward.y = 0;
-        forward = forward.normalized;
-
-        Vector3 right = Camera.main.transform.right;
-        right.y = 0;
-        right = right.normalized;
+        float forward = 0f;
+        float sideways = 0f;
+        float vertical = 0f;
 
         if (Keyboard.current.upArrowKey.isPressed)
-            rb.AddForce(forward * moveForce);
+            forward = 1f;
 
         if (Keyboard.current.downArrowKey.isPressed)
-            rb.AddForce(-forward * moveForce);
-
-        if (Keyboard.current.leftArrowKey.isPressed)
-            rb.AddForce(-right * moveForce);
+            forward = -1f;
 
         if (Keyboard.current.rightArrowKey.isPressed)
-            rb.AddForce(right * moveForce);
+            sideways = 1f;
+
+        if (Keyboard.current.leftArrowKey.isPressed)
+            sideways = -1f;
 
         if (Keyboard.current.spaceKey.isPressed)
-            rb.AddForce(Vector3.up * liftForce);
+            vertical = 1f;
 
         if (Keyboard.current.leftShiftKey.isPressed)
-            rb.AddForce(Vector3.down * liftForce);
+            vertical = -1f;
+
+        Vector3 cameraForward = Camera.main.transform.forward;
+        cameraForward.y = 0;
+        cameraForward.Normalize();
+
+        Vector3 cameraRight = Camera.main.transform.right;
+        cameraRight.y = 0;
+        cameraRight.Normalize();
+
+        Vector3 direction = cameraForward * forward
+            + cameraRight * sideways;
+
+        direction = Vector3.ClampMagnitude(direction, 1f);
+
+        Vector3 targetUp = (
+            Vector3.up + direction * Mathf.Tan(tiltAngle * Mathf.Deg2Rad)
+        ).normalized;
+
+        Quaternion targetRotation = Quaternion.FromToRotation(
+            Vector3.up, targetUp
+        );
+
+        rb.MoveRotation(Quaternion.Slerp(
+            rb.rotation,
+            targetRotation,
+            tiltSpeed * Time.fixedDeltaTime
+        ));
+
+        float cosAngle = Vector3.Dot(
+            rb.rotation * Vector3.up, Vector3.up
+        );
+
+        cosAngle = Mathf.Max(cosAngle, 0.1f);
+
+        float thrust = (rb.mass * 9.81f) / cosAngle;
+
+        thrust += vertical * liftForce;
+
+        rb.AddForce(
+            rb.rotation * Vector3.up * thrust
+        );
     }
 }

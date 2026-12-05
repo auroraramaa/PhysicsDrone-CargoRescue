@@ -1,4 +1,6 @@
 using UnityEngine;
+using TMPro;
+using System.Collections;
 
 public class RopeController : MonoBehaviour
 {
@@ -12,8 +14,11 @@ public class RopeController : MonoBehaviour
     public GameObject gameOverText;
     public GameObject gameOverBackground;
 
+    public TMP_Text forceText;
+
     private LineRenderer line;
     private int brokenSegment = -1;
+    private float maxForce;
 
     void Start()
     {
@@ -27,6 +32,8 @@ public class RopeController : MonoBehaviour
     void FixedUpdate()
     {
         points[0].MovePosition(anchor.position);
+
+        maxForce = 0f;
 
         for (int i = 0; i < points.Length - 1; i++)
         {
@@ -47,16 +54,19 @@ public class RopeController : MonoBehaviour
 
             float tension = springStrength * stretch + dampingForce;
 
-            if (tension > breakForce && brokenSegment == -1)
-{
+            if (Mathf.Abs(tension) > maxForce)
+            {
+                maxForce = Mathf.Abs(tension);
+            }
+
+            if (Mathf.Abs(tension) > breakForce && brokenSegment == -1)
+            {
                 brokenSegment = i;
 
                 Debug.Log("Rope broke!");
 
-                gameOverText.SetActive(true);
-                gameOverBackground.SetActive(true);
+                StartCoroutine(GameOver());
 
-                Time.timeScale = 0f;
                 continue;
             }
 
@@ -69,6 +79,18 @@ public class RopeController : MonoBehaviour
 
             points[i + 1].AddForce(-force);
         }
+
+        forceText.text = "ROPE FORCE: " + maxForce.ToString("F0") + " N"
+            + "\nMAX FORCE: " + breakForce.ToString("F0") + " N";
+
+        if (maxForce > breakForce * 0.8f)
+        {
+            forceText.color = Color.red;
+        }
+        else
+        {
+            forceText.color = Color.white;
+        }
     }
 
     void LateUpdate()
@@ -80,5 +102,18 @@ public class RopeController : MonoBehaviour
         {
             line.SetPosition(i, points[i].position);
         }
+    }
+
+    IEnumerator GameOver()
+    {
+        yield return new WaitForSeconds(2f);
+
+        gameOverText.GetComponent<TMP_Text>().text =
+            "GAME OVER!\nROPE BROKE!\nPRESS R TO RESTART";
+
+        gameOverText.SetActive(true);
+        gameOverBackground.SetActive(true);
+
+        Time.timeScale = 0f;
     }
 }

@@ -15100,8 +15100,8 @@ MonoBehaviour:
   - {fileID: 1644970890}
   - {fileID: 423880170}
   - {fileID: 2019670430}
-  magnetRange: 9
-  magnetForce: 40
+  magnetRange: 11
+  magnetForce: 80
   magnetText: {fileID: 1141991523}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:

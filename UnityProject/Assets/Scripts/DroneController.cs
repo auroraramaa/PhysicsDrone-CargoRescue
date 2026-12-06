@@ -10,11 +10,21 @@ public class DroneController : MonoBehaviour
 
     public float heightCorrection = 5f;
 
+    public RopeController rope;
+    public bool validateDrone = false;
+
     private Rigidbody rb;
+    private float ropeMass;
+    private float timer;
 
     void Start()
     {
         rb = GetComponent<Rigidbody>();
+
+        for (int i = 1; i < rope.points.Length; i++)
+        {
+            ropeMass += rope.points[i].mass;
+        }
     }
 
     void FixedUpdate()
@@ -78,9 +88,9 @@ public class DroneController : MonoBehaviour
 
         cosAngle = Mathf.Max(cosAngle, 0.1f);
 
-        float thrust = rb.mass * 9.81f;
+        float thrust = (rb.mass + ropeMass) * 9.81f;
 
-        thrust += vertical;
+        thrust += vertical * rb.mass;
 
         thrust -= rb.linearVelocity.y *
             heightCorrection * rb.mass;
@@ -88,5 +98,25 @@ public class DroneController : MonoBehaviour
         thrust = Mathf.Max(0f, thrust / cosAngle);
 
         rb.AddForce(rb.rotation * Vector3.up * thrust);
+
+        if (validateDrone)
+        {
+            timer += Time.fixedDeltaTime;
+
+            if (timer >= 2f)
+            {
+                Debug.Log(
+                    "Drone height: " + rb.position.y.ToString("F2")
+                    + " m, Tilt: "
+                    + (Mathf.Acos(cosAngle) * Mathf.Rad2Deg).ToString("F1")
+                    + " degrees, Thrust: "
+                    + thrust.ToString("F1") + " N"
+                    + ", Vertical speed: "
+                    + rb.linearVelocity.y.ToString("F2") + " m/s"
+                );
+
+                timer = 0f;
+            }
+        }
     }
 }

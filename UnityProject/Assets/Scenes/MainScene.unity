@@ -2138,7 +2138,7 @@ MonoBehaviour:
   rotationForce: 8
   inwardForce: 5
   airResistance: 2
-  moveSpeed: 1
+  moveSpeed: 0.5
   spread: 0.5
   drone: {fileID: 1503414579}
   cargos:
@@ -8659,11 +8659,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d498f1551f972447a855c7ffc27c5764, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DroneController
-  liftForce: 13000
-  descendForce: 6000
+  liftForce: 45
+  descendForce: 45
   tiltAngle: 45
   tiltSpeed: 10
-  heightCorrection: 0.5
+  heightCorrection: 5
+  rope: {fileID: 411392004}
+  validateDrone: 0
 --- !u!54 &1503414579
 Rigidbody:
   m_ObjectHideFlags: 0

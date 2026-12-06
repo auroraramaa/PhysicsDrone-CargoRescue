@@ -10,9 +10,13 @@ public class WaterMeshGenerator : MonoBehaviour
     public int resolutionX = 100;
     public int resolutionZ = 100;
 
-    public float waveHeight = 0.1f;
-    public float waveSpeed = 2f;
-    public float waveFrequency = 0.7f;
+    public float amplitude = 0.1f;
+    public float frequency = 0.32f;
+    public float wavelength = 9f;
+
+    public bool validateWaves = false;
+
+    private float validationTimer;
 
     void Start()
     {
@@ -27,17 +31,41 @@ public class WaterMeshGenerator : MonoBehaviour
         Mesh mesh = GetComponent<MeshFilter>().mesh;
         Vector3[] vertices = mesh.vertices;
 
+        float minY = float.MaxValue;
+        float maxY = float.MinValue;
+
         for (int i = 0; i < vertices.Length; i++)
         {
-            vertices[i].y = Mathf.Sin(
-                vertices[i].x * waveFrequency + Time.time * waveSpeed
-            ) * waveHeight;
+            vertices[i].y = amplitude * Mathf.Sin(
+                2f * Mathf.PI * vertices[i].x / wavelength
+                - 2f * Mathf.PI * frequency * Time.time
+            );
+
+            minY = Mathf.Min(minY, vertices[i].y);
+            maxY = Mathf.Max(maxY, vertices[i].y);
         }
 
         mesh.vertices = vertices;
         mesh.RecalculateNormals();
         mesh.RecalculateTangents();
         mesh.RecalculateBounds();
+
+        if (validateWaves)
+        {
+            validationTimer += Time.deltaTime;
+
+            if (validationTimer >= 2f)
+            {
+                Debug.Log(
+                    "Wave validation: Min Y = "
+                    + minY.ToString("F3")
+                    + " m, Max Y = "
+                    + maxY.ToString("F3") + " m"
+                );
+
+                validationTimer = 0f;
+            }
+        }
     }
 
     void GenerateWater()
@@ -45,7 +73,9 @@ public class WaterMeshGenerator : MonoBehaviour
         Mesh mesh = new Mesh();
         mesh.name = "Water Mesh";
 
-        Vector3[] vertices = new Vector3[resolutionX * resolutionZ];
+        Vector3[] vertices =
+            new Vector3[resolutionX * resolutionZ];
+
         Vector2[] uv = new Vector2[vertices.Length];
 
         int index = 0;
@@ -54,8 +84,11 @@ public class WaterMeshGenerator : MonoBehaviour
         {
             for (int x = 0; x < resolutionX; x++)
             {
-                float posX = (float)x / (resolutionX - 1) * width - width / 2f;
-                float posZ = (float)z / (resolutionZ - 1) * length - length / 2f;
+                float posX = (float)x / (resolutionX - 1)
+                    * width - width / 2f;
+
+                float posZ = (float)z / (resolutionZ - 1)
+                    * length - length / 2f;
 
                 vertices[index] = new Vector3(posX, 0, posZ);
 
@@ -68,7 +101,8 @@ public class WaterMeshGenerator : MonoBehaviour
             }
         }
 
-        int[] triangles = new int[(resolutionX - 1) * (resolutionZ - 1) * 6];
+        int[] triangles =
+            new int[(resolutionX - 1) * (resolutionZ - 1) * 6];
 
         int t = 0;
 
